@@ -1,0 +1,7 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { apiError,message } from "@/server/http";
+type Context={params:Promise<{username:string}>};
+export async function PUT(_request:Request,{params}:Context){try{const viewer=(await auth())?.user;if(!viewer?.id)return message(401,"Sign in required");const {username}=await params;const target=await prisma.user.findUnique({where:{username},select:{id:true}});if(!target)return message(404,"User not found");if(target.id===viewer.id)return message(400,"You cannot block yourself");await prisma.$transaction([prisma.blockedUser.upsert({where:{blockerId_blockedId:{blockerId:viewer.id,blockedId:target.id}},update:{},create:{blockerId:viewer.id,blockedId:target.id}}),prisma.follow.deleteMany({where:{OR:[{followerId:viewer.id,followingId:target.id},{followerId:target.id,followingId:viewer.id}]}})]);return NextResponse.json({blocked:true});}catch(error){return apiError(error);}}
+export async function DELETE(_request:Request,{params}:Context){try{const viewer=(await auth())?.user;if(!viewer?.id)return message(401,"Sign in required");const {username}=await params;const target=await prisma.user.findUnique({where:{username},select:{id:true}});if(!target)return message(404,"User not found");await prisma.blockedUser.deleteMany({where:{blockerId:viewer.id,blockedId:target.id}});return NextResponse.json({blocked:false});}catch(error){return apiError(error);}}

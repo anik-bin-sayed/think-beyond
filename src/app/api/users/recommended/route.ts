@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { apiError } from "@/server/http";
+export async function GET(){try{const viewer=(await auth())?.user;const blocked=viewer?.id?await prisma.blockedUser.findMany({where:{OR:[{blockerId:viewer.id},{blockedId:viewer.id}]},select:{blockerId:true,blockedId:true}}):[];const hidden=blocked.map((item)=>item.blockerId===viewer?.id?item.blockedId:item.blockerId);const users=await prisma.user.findMany({where:{id:{notIn:[...(viewer?.id?[viewer.id]:[]),...hidden]},bannedAt:null,suspendedAt:null,profile:{is:{isPrivate:false}}},orderBy:{followers:{_count:"desc"}},take:5,select:{id:true,username:true,name:true,image:true,_count:{select:{followers:true}},...(viewer?.id?{followers:{where:{followerId:viewer.id},select:{followerId:true}}}:{})}});return NextResponse.json({items:users.map((user)=>({id:user.id,username:user.username,name:user.name,image:user.image,followerCount:user._count.followers,isFollowing:"followers" in user?user.followers.length>0:false}))});}catch(error){return apiError(error);}}

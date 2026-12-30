@@ -1,0 +1,8 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { apiError,message } from "@/server/http";
+import { rateLimit } from "@/server/rate-limit";
+const schema=z.object({postId:z.string().optional(),commentId:z.string().optional(),username:z.string().optional(),reason:z.string().trim().min(5).max(1000)}).refine((data)=>Number(Boolean(data.postId))+Number(Boolean(data.commentId))+Number(Boolean(data.username))===1,"Report one item at a time");
+export async function POST(request:Request){try{const viewer=(await auth())?.user;if(!viewer?.id)return message(401,"Sign in to report content");const retryAfter=rateLimit(request,`reports:${viewer.id}`,10,60*60*1000);if(retryAfter)return NextResponse.json({error:"Too many reports. Try again later."},{status:429,headers:{"Retry-After":String(retryAfter)}});const input=schema.parse(await request.json());let reportedUserId:string|undefined;if(input.username){const user=await prisma.user.findUnique({where:{username:input.username},select:{id:true}});if(!user)return message(404,"User not found");if(user.id===viewer.id)return message(400,"You cannot report yourself");reportedUserId=user.id;}if(input.postId&&!await prisma.post.findUnique({where:{id:input.postId},select:{id:true}}))return message(404,"Thought not found");if(input.commentId&&!await prisma.comment.findUnique({where:{id:input.commentId},select:{id:true}}))return message(404,"Comment not found");const item=await prisma.report.create({data:{reporterId:viewer.id,postId:input.postId,commentId:input.commentId,reportedUserId,reason:input.reason}});return NextResponse.json({item:{id:item.id,status:item.status}},{status:201});}catch(error){return apiError(error);}}

@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { apiError,message } from "@/server/http";
+export async function GET(){try{const session=await auth();if(!session?.user?.id)return message(401,"Sign in required");if(session.user.role!=="ADMIN"&&session.user.role!=="MODERATOR")return message(403,"Moderator access required");const [users,activeUsers,posts,anonymousPosts,comments,reports,categories]=await Promise.all([prisma.user.count(),prisma.user.count({where:{lastActiveAt:{gte:new Date(Date.now()-30*86400000)}}}),prisma.post.count({where:{status:"PUBLISHED"}}),prisma.post.count({where:{status:"PUBLISHED",anonymous:true}}),prisma.comment.count(),prisma.report.count({where:{status:"OPEN"}}),prisma.category.findMany({select:{name:true,_count:{select:{posts:true}}},orderBy:{posts:{_count:"desc"}},take:8})]);return NextResponse.json({stats:{users,activeUsers,posts,anonymousPosts,comments,reports},popularCategories:categories.map((item)=>({name:item.name,posts:item._count.posts}))});}catch(error){return apiError(error);}}

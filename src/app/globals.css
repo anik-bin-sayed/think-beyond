@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root { --paper:#f7f5f0; --ink:#20211f; --muted:#89877f; --line:#e9e6df; --terra:#b77a55; --card:#fffefa; }
+* { box-sizing:border-box; }
+html { background:var(--paper); color:var(--ink); }
+body { margin:0; font-family:Manrope,"DM Sans",sans-serif; font-size:14px; -webkit-font-smoothing:antialiased; }
+button,a { -webkit-tap-highlight-color:transparent; }
+a { color:inherit; text-decoration:none; }
+button { font:inherit; cursor:pointer; transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease; }
+button:not(:disabled):hover:not([class*="hover:"]):not(.button-primary) { background-color:#f2f0ea; }
+a[class~="text-white"],button[class~="text-white"] { color:#fff!important; white-space:nowrap; }
+a[class~="bg-[#20211f]"][class~="text-white"],button[class~="bg-[#20211f]"][class~="text-white"] { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; line-height:1.2; }
+a[class~="bg-[#20211f]"][class~="text-white"]:focus-visible,button[class~="bg-[#20211f]"][class~="text-white"]:focus-visible { outline:3px solid #b77a55; outline-offset:3px; }
+.serif { font-family:Georgia,"Times New Roman",serif; }
+.shell { max-width:1440px; margin:0 auto; padding:0 48px; }
+.nav-link { display:flex; align-items:center; gap:12px; padding:10px 13px; border-radius:10px; color:#77766f; transition:all .2s; font-size:13px; font-weight:600; }
+.nav-link:hover,.nav-link.active { background:#eeece5; color:var(--ink); }
+.post-card { background:var(--card); border:1px solid var(--line); border-radius:14px; transition:transform .22s,border-color .22s,box-shadow .22s; }
+.post-card:hover { transform:translateY(-2px); border-color:#d9d4c9; box-shadow:0 12px 28px #3129170a; }
+.fade-in { animation:fade .35s ease both; } @keyframes fade { from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none} }
+.hide-scrollbar { scrollbar-width:none; } .hide-scrollbar::-webkit-scrollbar{display:none}
+@media(max-width:900px){.shell{padding:0 24px}.desktop-side{display:none!important}.feed-grid{grid-template-columns:minmax(0,1fr)!important}.right-rail{display:none!important}}
+@media(max-width:600px){.shell{padding:0 18px}.mobile-bottom{display:flex!important}.page-wrap{padding-bottom:84px!important}.mobile-header{display:flex!important}}
+html.dark,html.dark body { background:#20211f; color:#f2efe8; color-scheme:dark; }
+html.dark [class~="bg-[#f7f5f0]"] { background-color:#20211f!important; }
+html.dark [class~="bg-[#20211f]"] { background-color:#b77a55!important; }
+html.dark a[class~="bg-[#20211f]"][class~="text-white"],html.dark button[class~="bg-[#20211f]"][class~="text-white"] { background-color:#b77a55!important; }
+html.dark [class~="bg-[#fffefa]"] { background-color:#292a27!important; }
+html.dark [class~="bg-[#eeece5]"],html.dark [class~="bg-[#ebe7dd]"],html.dark [class~="bg-[#f1efe9]"],html.dark [class~="bg-[#f3f1eb]"],html.dark [class~="bg-[#e9e5db]"],html.dark [class~="bg-[#f2f0ea]"],html.dark [class~="bg-[#f5f3ed]"] { background-color:#30312d!important; }
+html.dark [class~="text-[#20211f]"],html.dark [class~="text-[#55544e]"],html.dark [class~="text-[#68675f]"] { color:#f2efe8!important; }
+html.dark [class~="text-[#77766f]"],html.dark [class~="text-[#77756d]"],html.dark [class~="text-[#89877f]"],html.dark [class~="text-[#88857c]"],html.dark [class~="text-[#6e6d66]"],html.dark [class~="text-[#96938a]"],html.dark [class~="text-[#aaa69b]"],html.dark [class~="text-[#98958c]"] { color:#aaa79e!important; }
+html.dark [class~="border-[#e9e6df]"],html.dark [class~="border-[#e5e2da]"],html.dark [class~="border-[#ddd9d0]"],html.dark [class~="border-[#e4e1d9]"],html.dark [class~="border-[#dcd8cf]"],html.dark [class~="border-[#f0eee8]"],html.dark [class~="border-[#cec6b7]"] { border-color:#3a3b36!important; }
+html.dark .post-card,html.dark .right-rail>div:not(:last-child) { background:#292a27; border-color:#3a3b36; color:#f2efe8; }
+html.dark .mobile-header,html.dark .mobile-bottom { background:#20211f; border-color:#3a3b36; color:#f2efe8; }
+html.dark .nav-link:hover,html.dark .nav-link.active { background:#343530; color:#f2efe8; }
+html.dark .theme-toggle { background:#292a27; border-color:#3a3b36; color:#f2efe8; }
+html.dark input,html.dark textarea,html.dark select { color:#f2efe8; }
+html.dark input::placeholder,html.dark textarea::placeholder { color:#aaa79e; }
+html.dark [class~="hover:bg-white"]:hover { background-color:#343530!important; }
+html.dark [class~="hover:bg-[#eeece5]"]:hover,html.dark [class~="hover:bg-[#f2f0ea]"]:hover,html.dark [class~="hover:bg-[#f5f3ed]"]:hover { background-color:#383934!important; }
+html.dark [class~="hover:bg-[#383934]"]:hover,html.dark [class~="hover:bg-[#3c3d38]"]:hover { background-color:#d08b62!important; }
+html.dark [class~="hover:text-[#20211f]"]:hover,html.dark [class~="hover:text-[#68675f]"]:hover { color:#f2efe8!important; }
+html.dark [class~="hover:text-[#a36d4c]"]:hover,html.dark [class~="hover:text-[#b77a55]"]:hover { color:#d99a72!important; }
+html.dark [class~="hover:text-[#b46759]"]:hover,html.dark [class~="group-hover:text-[#a36d4c]"]:hover { color:#e19a8c!important; }
+html.dark [class~="hover:border-[#b77a55]"]:hover { border-color:#d99a72!important; }
+html.dark [class~="text-[#dcd6c8]"] { color:#77766d!important; }
+html.dark [class~="border-[#c9bca8]"] { border-color:#565044!important; }
+html.dark .post-card:hover { border-color:#5a5145; box-shadow:0 12px 28px #0005; }
+html.dark .button-primary:hover:not(:disabled) { background-color:#d08b62!important; }
+html.dark button:disabled { cursor:not-allowed; }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px solid #b77a55; outline-offset:2px; }
+html.dark button:focus-visible,html.dark a:focus-visible,html.dark input:focus-visible,html.dark textarea:focus-visible,html.dark select:focus-visible { outline-color:#d99a72; }
+html.dark button:not(:disabled):hover:not([class*="hover:"]):not(.button-primary) { background-color:#343530; }
