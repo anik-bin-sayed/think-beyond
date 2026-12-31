@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import { rateLimit } from "@/server/rate-limit";
+import { recordActivity } from "@/server/activity";
 
 const credentialsSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
 const providers = [
@@ -17,7 +18,10 @@ const providers = [
       const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
       if (!user?.passwordHash || user.bannedAt || user.suspendedAt) return null;
       if (!(await verifyPassword(parsed.data.password, user.passwordHash))) return null;
-      await prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
+      await prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
+        await recordActivity(tx, { userId: user.id, type: "USER_LOGIN" });
+      });
       return { id: user.id, name: user.name, email: user.email, image: user.image, role: user.role, username: user.username };
     },
   }),
@@ -40,7 +44,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const existing = await prisma.user.findUnique({ where: { email } });
       const dbUser = existing ?? await prisma.user.create({ data: { email, username: `${base}_${crypto.randomUUID().slice(0, 6)}`, name: user.name, image: user.image, emailVerified: new Date(), profile: { create: {} } } });
       if (dbUser.bannedAt || dbUser.suspendedAt) return false;
-      await prisma.user.update({ where: { id: dbUser.id }, data: { lastActiveAt: new Date() } });
+      await prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: dbUser.id }, data: { lastActiveAt: new Date() } });
+        await recordActivity(tx, { userId: dbUser.id, type: existing ? "USER_LOGIN" : "USER_REGISTERED" });
+      });
       user.id = dbUser.id;
       (user as typeof user & { role?: string; username?: string }).role = dbUser.role;
       (user as typeof user & { role?: string; username?: string }).username = dbUser.username;

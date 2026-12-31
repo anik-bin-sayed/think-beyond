@@ -1,5 +1,39 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { Prisma } from "@prisma/client";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { apiError,message } from "@/server/http";
-export async function GET(){try{const session=await auth();if(!session?.user?.id)return message(401,"Sign in required");if(session.user.role!=="ADMIN"&&session.user.role!=="MODERATOR")return message(403,"Moderator access required");const items=await prisma.post.findMany({orderBy:{createdAt:"desc"},take:100,include:{author:{select:{id:true,username:true,name:true,email:true}},category:{select:{name:true}}}});return NextResponse.json({items});}catch(error){return apiError(error);}}
+import { apiError, message } from "@/server/http";
+import { dateRange, pageParams, requireAdmin } from "@/server/admin";
+
+export async function GET(request: Request) {
+  try {
+    const access = await requireAdmin();
+    if ("response" in access) return access.response;
+    const url = new URL(request.url);
+    const { page, pageSize, skip } = pageParams(url);
+    const q = url.searchParams.get("q")?.trim();
+    const statusResult = z.enum(["all", "DRAFT", "PUBLISHED", "ARCHIVED"]).safeParse(url.searchParams.get("status") ?? "all");
+    const anonymousResult = z.enum(["all", "true", "false"]).safeParse(url.searchParams.get("anonymous") ?? "all");
+    if (!statusResult.success || !anonymousResult.success) return message(400, "Invalid post filters");
+    const status = statusResult.data;
+    const anonymous = anonymousResult.data;
+    const createdAt = dateRange(url);
+    if (!createdAt) return message(400, "Invalid post date filter");
+    const where: Prisma.PostWhereInput = {
+      ...createdAt,
+      ...(status !== "all" ? { status } : {}),
+      ...(anonymous === "true" ? { anonymous: true } : anonymous === "false" ? { anonymous: false } : {}),
+      ...(q ? { OR: [
+        { id: { contains: q, mode: "insensitive" } },
+        { title: { contains: q, mode: "insensitive" } },
+        { content: { contains: q, mode: "insensitive" } },
+        { author: { OR: [{ name: { contains: q, mode: "insensitive" } }, { username: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } },
+      ] } : {}),
+    };
+    const [items, total] = await Promise.all([
+      prisma.post.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize, include: { author: { select: { id: true, username: true, name: true, email: true, image: true } }, category: { select: { name: true } }, images: { orderBy: { position: "asc" } }, _count: { select: { comments: true, reactions: true } } } }),
+      prisma.post.count({ where }),
+    ]);
+    return NextResponse.json({ items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+  } catch (error) { return apiError(error); }
+}

@@ -15,7 +15,7 @@ export const publicPostSelect = {
   category: { select: { name: true, slug: true } },
   tags: { select: { tag: { select: { name: true } } } },
   author: { select: { id: true, username: true, name: true, image: true } },
-  _count: { select: { comments: true, reactions: true } },
+  _count: { select: { comments: { where: { deletedAt: null } }, reactions: true } },
 } as const;
 
 type PostRecord = {

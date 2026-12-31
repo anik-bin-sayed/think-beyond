@@ -71,6 +71,7 @@ model User {
   reports       Report[]        @relation("reporter")
   reportsAgainst Report[]       @relation("reportedUser")
   moderationActions ModerationAction[] @relation("moderatorActor")
+  activityLogs   UserActivity[]
   blocks        BlockedUser[]   @relation("blocker")
   blockedBy     BlockedUser[]   @relation("blocked")
   collections   BookmarkCollection[]
@@ -202,6 +203,7 @@ model Comment {
   content   String           @db.Text
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+  deletedAt DateTime?
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   post      Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
   parent    Comment?         @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
@@ -210,6 +212,7 @@ model Comment {
   reports   Report[]
   @@index([postId, createdAt])
   @@index([parentId])
+  @@index([deletedAt, createdAt])
 }
 
 model CommentReaction {
@@ -284,12 +287,26 @@ model ModerationAction {
   id        String   @id @default(cuid())
   actorId   String
   targetId  String
+  targetType String @default("UNKNOWN")
   action    String
   detail    String?
+  metadata  Json?
   createdAt DateTime @default(now())
   actor     User     @relation("moderatorActor", fields: [actorId], references: [id], onDelete: Cascade)
   @@index([targetId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model UserActivity {
+  id        String   @id @default(cuid())
+  userId    String?
+  type      String
+  targetId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
 }
 
 model BlockedUser {
