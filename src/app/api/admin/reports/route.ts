@@ -28,10 +28,8 @@ export async function GET(request: Request) {
         { reportedUser: { OR: [{ username: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } },
       ] } : {}),
     };
-    const [items, total] = await Promise.all([
-      prisma.report.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize, include: { reporter: { select: { id: true, username: true, name: true, email: true } }, post: { select: { id: true, slug: true, title: true, content: true, anonymous: true, authorId: true, coverImage: true, status: true, author: { select: { id: true, username: true, name: true } } } }, comment: { select: { id: true, content: true, deletedAt: true, user: { select: { id: true, username: true, name: true } }, post: { select: { id: true, slug: true, title: true } } } }, reportedUser: { select: { id: true, username: true, name: true } } } }),
-      prisma.report.count({ where }),
-    ]);
-    return NextResponse.json({ items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+    const rows = await prisma.report.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize + 1, include: { reporter: { select: { id: true, username: true, name: true, email: true } }, post: { select: { id: true, slug: true, title: true, content: true, anonymous: true, authorId: true, coverImage: true, status: true, author: { select: { id: true, username: true, name: true } } } }, comment: { select: { id: true, content: true, deletedAt: true, user: { select: { id: true, username: true, name: true } }, post: { select: { id: true, slug: true, title: true } } } }, reportedUser: { select: { id: true, username: true, name: true } } } });
+    const hasNextPage = rows.length > pageSize;
+    return NextResponse.json({ items: rows.slice(0, pageSize), page, pageSize, hasNextPage });
   } catch (error) { return apiError(error); }
 }

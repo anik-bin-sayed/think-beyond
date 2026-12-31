@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, LoaderCircle, Search } from "lucide-react";
 import { useAdminUserDetailQuery, useModerateUserMutation } from "@/store/api/usersApi";
 const sections=["overview","posts","comments","reactions","reports","bookmarks","followers","following","activity"];
 export function AdminUserDetail({id}:{id:string}){
  const [section,setSection]=useState("overview"),[page,setPage]=useState(1),[q,setQ]=useState(""),[notice,setNotice]=useState("");
- const {data,isLoading,isError}=useAdminUserDetailQuery({id,section,page,pageSize:20,q});const [moderate,{isLoading:busy}]=useModerateUserMutation();
+ const debouncedQ=useDebouncedValue(q);
+ const {data,isLoading,isError}=useAdminUserDetailQuery({id,section,page,pageSize:20,q:debouncedQ});const [moderate,{isLoading:busy}]=useModerateUserMutation();
  if(isLoading)return <div className="flex items-center gap-2 py-16 text-sm text-[#89877f]"><LoaderCircle size={16} className="animate-spin"/> Loading user profile…</div>;
  if(isError||!data)return <div className="rounded-xl border border-[#e9e6df] bg-[#fffefa] p-6 text-sm">Could not load this user.</div>;
  const user=data.user,items=data.items??[],totalPages=data.totalPages??1;

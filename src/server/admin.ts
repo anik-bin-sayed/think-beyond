@@ -11,15 +11,9 @@ export type AdminResult = { actor: AdminActor } | { response: NextResponse };
 export async function requireAdmin(): Promise<AdminResult> {
   const session = await auth();
   if (!session?.user?.id) return { response: message(401, "Sign in required") };
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true, role: true, suspendedAt: true, bannedAt: true },
-  });
-  if (!user || user.suspendedAt || user.bannedAt)
-    return { response: message(403, "Active administrator access required") };
-  if (user.role !== "ADMIN")
+  if (session.user.role !== "ADMIN")
     return { response: message(403, "Administrator access required") };
-  return { actor: { id: user.id, role: "ADMIN" } };
+  return { actor: { id: session.user.id, role: "ADMIN" } };
 }
 
 type DbClient = Prisma.TransactionClient | typeof prisma;

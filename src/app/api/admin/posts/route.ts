@@ -30,10 +30,8 @@ export async function GET(request: Request) {
         { author: { OR: [{ name: { contains: q, mode: "insensitive" } }, { username: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } },
       ] } : {}),
     };
-    const [items, total] = await Promise.all([
-      prisma.post.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize, include: { author: { select: { id: true, username: true, name: true, email: true, image: true } }, category: { select: { name: true } }, images: { orderBy: { position: "asc" } }, _count: { select: { comments: true, reactions: true } } } }),
-      prisma.post.count({ where }),
-    ]);
-    return NextResponse.json({ items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+    const rows = await prisma.post.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize + 1, include: { author: { select: { id: true, username: true, name: true, email: true, image: true } }, category: { select: { name: true } }, images: { orderBy: { position: "asc" } }, _count: { select: { comments: true, reactions: true } } } });
+    const hasNextPage = rows.length > pageSize;
+    return NextResponse.json({ items: rows.slice(0, pageSize), page, pageSize, hasNextPage });
   } catch (error) { return apiError(error); }
 }

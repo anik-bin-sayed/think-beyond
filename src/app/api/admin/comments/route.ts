@@ -28,10 +28,8 @@ export async function GET(request: Request) {
         { post: { OR: [{ id: { contains: q, mode: "insensitive" } }, { title: { contains: q, mode: "insensitive" } }] } },
       ] } : {}),
     };
-    const [items, total] = await Promise.all([
-      prisma.comment.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize, include: { user: { select: { id: true, name: true, username: true, email: true, image: true } }, post: { select: { id: true, slug: true, title: true, anonymous: true, authorId: true } }, _count: { select: { replies: true, reactions: true } } } }),
-      prisma.comment.count({ where }),
-    ]);
-    return NextResponse.json({ items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+    const rows = await prisma.comment.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize + 1, include: { user: { select: { id: true, name: true, username: true, email: true, image: true } }, post: { select: { id: true, slug: true, title: true, anonymous: true, authorId: true } }, _count: { select: { replies: true, reactions: true } } } });
+    const hasNextPage = rows.length > pageSize;
+    return NextResponse.json({ items: rows.slice(0, pageSize), page, pageSize, hasNextPage });
   } catch (error) { return apiError(error); }
 }

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 
 export default async function AdminLayout({
   children,
@@ -9,11 +8,6 @@ export default async function AdminLayout({
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true, suspendedAt: true, bannedAt: true },
-  });
-  if (!user || user.role !== "ADMIN" || user.suspendedAt || user.bannedAt)
-    redirect("/");
+  if (session.user.role !== "ADMIN") redirect("/");
   return children;
 }

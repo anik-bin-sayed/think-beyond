@@ -2,7 +2,7 @@ import { baseApi } from "./baseApi";
 import type { CommunityPost } from "./postsApi";
 export type AdminReport={id:string;status:string;reason:string;reporter:{username:string};post:{id:string;slug:string;title:string;anonymous:boolean}|null;comment:{id:string;content:string}|null;reportedUser:{username:string}|null};
 export type AdminPageArgs={page:number;pageSize?:number;q?:string;status?:string;from?:string;to?:string;anonymous?:string;userId?:string};
-export type AdminPage<T>={items:T[];page:number;pageSize:number;total:number;totalPages:number};
+export type AdminPage<T>={items:T[];page:number;pageSize:number;hasNextPage:boolean};
 export type AdminUserRow={id:string;name:string|null;username:string;email:string;image:string|null;coverImage:string|null;role:string;suspendedAt:string|null;bannedAt:string|null;lastActiveAt:string|null;createdAt:string;_count:{posts:number;comments:number;reactions:number;reports:number;bookmarks:number;followers:number;follows:number}};
 export type AdminPostRow={id:string;slug:string;title:string;content:string;anonymous:boolean;status:string;visibility:string;coverImage:string|null;createdAt:string;author:{id:string;name:string|null;username:string;email:string;image:string|null};category:{name:string}|null;images:{id:string;url:string;alt:string|null}[];_count:{comments:number;reactions:number}};
 export type AdminCommentRow={id:string;content:string;createdAt:string;deletedAt:string|null;user:{id:string;name:string|null;username:string;email:string;image:string|null};post:{id:string;slug:string;title:string;anonymous:boolean;authorId:string};_count:{replies:number;reactions:number}};

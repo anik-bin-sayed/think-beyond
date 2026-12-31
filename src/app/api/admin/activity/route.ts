@@ -13,10 +13,8 @@ export async function GET(request: Request) {
     const createdAt = dateRange(url);
     if (!createdAt) return message(400, "Invalid activity date filter");
     const where: Prisma.UserActivityWhereInput = { ...createdAt, ...(q ? { OR: [{ type: { contains: q, mode: "insensitive" } }, { targetId: { contains: q, mode: "insensitive" } }, { user: { OR: [{ username: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } }] } : {}) };
-    const [items, total] = await Promise.all([
-      prisma.userActivity.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize, include: { user: { select: { id: true, username: true, name: true, email: true } } } }),
-      prisma.userActivity.count({ where }),
-    ]);
-    return NextResponse.json({ items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+    const rows = await prisma.userActivity.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip, take: pageSize + 1, include: { user: { select: { id: true, username: true, name: true, email: true } } } });
+    const hasNextPage = rows.length > pageSize;
+    return NextResponse.json({ items: rows.slice(0, pageSize), page, pageSize, hasNextPage });
   } catch (error) { return apiError(error); }
 }
