@@ -20,8 +20,10 @@ a[class~="bg-[#20211f]"][class~="text-white"]:focus-visible,button[class~="bg-[#
 .post-card:hover { transform:translateY(-2px); border-color:#d9d4c9; box-shadow:0 12px 28px #3129170a; }
 .fade-in { animation:fade .35s ease both; } @keyframes fade { from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none} }
 .hide-scrollbar { scrollbar-width:none; } .hide-scrollbar::-webkit-scrollbar{display:none}
-@media(max-width:900px){.shell{padding:0 24px}.desktop-side{display:none!important}.feed-grid{grid-template-columns:minmax(0,1fr)!important}.right-rail{display:none!important}}
-@media(max-width:600px){.shell{padding:0 18px}.mobile-bottom{display:flex!important}.page-wrap{padding-bottom:84px!important}.mobile-header{display:flex!important}}
+main { min-width:0; }
+img,video,iframe { max-width:100%; }
+@media(max-width:900px){.shell{padding:0 24px;grid-template-columns:minmax(0,1fr);gap:0}.desktop-side{display:none!important}.mobile-header{display:flex!important}.feed-grid{grid-template-columns:minmax(0,1fr)!important}.right-rail{display:none!important}}
+@media(max-width:600px){.shell{padding:0 16px}.mobile-bottom{display:flex!important}.page-wrap{padding-bottom:96px!important;padding-top:18px!important}.page-wrap>div:first-child{gap:10px;align-items:flex-start}.page-wrap>div:first-child>div:first-child{display:none}.page-wrap>div:first-child>div:last-child{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.page-wrap>div:first-child>div:last-child>a:not(:first-child){padding-left:12px;padding-right:12px}.page-wrap>section:first-of-type{padding:20px!important}.page-wrap>section:first-of-type h1{font-size:clamp(28px,8vw,36px);overflow-wrap:anywhere}.page-wrap .feed-grid>section>div:first-child{gap:10px;align-items:flex-start}.page-wrap .feed-grid>section>div:first-child>div{max-width:100%;gap:clamp(10px,4vw,20px);overflow-x:auto;scrollbar-width:none}.page-wrap .feed-grid>section>div:first-child>div::-webkit-scrollbar{display:none}main h1.text-4xl{font-size:clamp(30px,9vw,38px);line-height:1.12}main h2{overflow-wrap:anywhere}main>div>div.mt-14{margin-top:2rem}.mt-14.flex.items-center.justify-between{flex-wrap:wrap;gap:14px}.mt-14.flex.items-center.justify-between>div{min-width:0}main article{overflow-wrap:anywhere}.mobile-bottom{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 html.dark,html.dark body { background:#20211f; color:#f2efe8; color-scheme:dark; }
 html.dark [class~="bg-[#f7f5f0]"] { background-color:#20211f!important; }
 html.dark [class~="bg-[#20211f]"] { background-color:#b77a55!important; }
